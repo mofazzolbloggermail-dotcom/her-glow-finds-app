@@ -39,10 +39,17 @@ function render(data){var entries=(data.feed&&data.feed.entry)||[];var feed=docu
   card.querySelector('.dl').onclick=function(){gate(link);};
   card.querySelector('.vp').onclick=function(){window.open(link,'_blank');};feed.appendChild(card);
   if(count%2===0){var ad=document.createElement('div');ad.className='card ad';
-   ad.innerHTML='<div class="tag">AD</div><h2>Support Her Glow Finds 🌸</h2><p>Watch a short ad to keep daily photos free.</p><button style="max-width:260px;margin-top:18px">▶ Watch Ad</button><p style="margin-top:14px">Swipe up to continue ↓</p>';
-   var showAd=function(){if(typeof show_12470683==='function'){show_12470683({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}}).catch(function(){show_12470683().catch(function(){});});}};
-   ad.querySelector('button').onclick=showAd;
-   var fired=false;new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!fired){fired=true;setTimeout(showAd,600);}});},{threshold:0.6}).observe(ad);
+   ad.innerHTML='<div class="tag">AD</div><h2>Support Her Glow Finds 🌸</h2><p>Watch a short ad to keep daily photos free.</p><p style="margin-top:18px;font-size:13px">Loading ad… please wait</p>';
+   var fired=false;
+   var unlock=function(){feed.style.overflowY='auto';};
+   var showAd=function(){
+     feed.style.overflowY='hidden';feed.scrollTop=ad.offsetTop;
+     var done=false;var finish=function(){if(!done){done=true;unlock();}};
+     setTimeout(finish,20000);
+     if(typeof show_12470683==='function'){
+       show_12470683({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}}).then(finish).catch(function(){show_12470683().then(finish).catch(finish);});
+     }else{setTimeout(finish,3000);}};
+   new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!fired){fired=true;setTimeout(showAd,400);}});},{threshold:0.6}).observe(ad);
    feed.appendChild(ad);}});}
 var s=document.createElement('script');
 s.src='https://theherglowfinds.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=20&callback=render';
