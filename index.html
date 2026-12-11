@@ -71,8 +71,8 @@ function render(data){var entries=(data.feed&&data.feed.entry)||[];
    count++;var card=document.createElement('div');card.className='card';
    var media='';
    if(it.type==='video'){
-    if(/\.mp4(\?|$)/i.test(it.src)){media='<video src="'+esc(it.src)+'" poster="'+esc(img)+'" controls playsinline preload="metadata"></video>';}
-    else{media='<iframe src="'+esc(it.src)+'" allowfullscreen webkitallowfullscreen mozallowfullscreen frameborder="0" allow="autoplay; fullscreen"></iframe>';}
+    if(/\.mp4(\?|$)/i.test(it.src)){media='<video src="'+esc(it.src)+'" poster="'+esc(img)+'" controls autoplay muted loop playsinline preload="auto"></video>';}
+    else{media='<iframe src="'+esc(it.src)+(it.src.indexOf('?')>-1?'&':'?')+'autoplay=1" allowfullscreen webkitallowfullscreen mozallowfullscreen frameborder="0" allow="autoplay; fullscreen"></iframe>';}
    }else{media='<img src="'+esc(it.src)+'">';}
    card.innerHTML=media+'<div class="meta"><h2>'+esc(title)+'</h2><div class="row"><button class="dl">⬇ Download HD</button><button class="vp" style="background:#fff;color:#d6336c">View Full Post ↗</button></div><div class="note">Watch a short ad to download</div></div>';
    card.querySelector('.dl').onclick=function(){
