@@ -22,13 +22,26 @@ header small{display:block;color:#eee;font-weight:400;font-size:11px}
 <div id="gate"><div style="letter-spacing:3px;color:#ffd3e0;font-size:12px">AD</div><h2>Your download starts soon</h2><div id="count">5</div><p style="color:#ffe3ec;font-size:13px">Loading your ad…</p></div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-function gate(link){
+function savePhoto(url,title){
+ var name=(title||'her-glow-finds').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()+'.jpg';
+ try{
+  if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.downloadFile){
+    Telegram.WebApp.downloadFile({url:url,file_name:name},function(ok){if(!ok)window.open(url,'_blank');});
+    return;
+  }
+ }catch(e){}
+ fetch(url).then(function(r){return r.blob();}).then(function(b){
+   var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+   document.body.appendChild(a);a.click();a.remove();
+ }).catch(function(){window.open(url,'_blank');});
+}
+function gate(imgUrl,title){
  if(typeof show_12470683==='function'){
-  show_12470683().then(function(){window.open(link,'_blank');}).catch(function(){demoGate(link);});
- }else{demoGate(link);}}
-function demoGate(link){var g=document.getElementById('gate'),c=document.getElementById('count'),n=5;g.style.display='flex';c.textContent=n;
- var t=setInterval(function(){n--;if(n<=0){clearInterval(t);g.style.display='none';window.open(link,'_blank');}else c.textContent=n;},1000);}
-function render(data){var entries=(data.feed&&data.feed.entry)||[];var feed=document.getElementById('feed');
+  show_12470683().then(function(){savePhoto(imgUrl,title);}).catch(function(){demoGate(imgUrl,title);});
+ }else{demoGate(imgUrl,title);}}
+function demoGate(imgUrl,title){var g=document.getElementById('gate'),c=document.getElementById('count'),n=5;g.style.display='flex';c.textContent=n;
+ var t=setInterval(function(){n--;if(n<=0){clearInterval(t);g.style.display='none';savePhoto(imgUrl,title);}else c.textContent=n;},1000);}
+var feed=document.getElementById('feed');
  document.getElementById('status').style.display='none';var count=0;
  entries.forEach(function(e){var title=e.title.$t;
   var img=(e.media$thumbnail?e.media$thumbnail.url.replace(/\/s72-c\//,'/w1000/'):'');
@@ -36,7 +49,7 @@ function render(data){var entries=(data.feed&&data.feed.entry)||[];var feed=docu
   var link='';(e.link||[]).forEach(function(l){if(l.rel==='alternate')link=l.href;});
   count++;var card=document.createElement('div');card.className='card';
   card.innerHTML='<img src="'+img+'"><div class="meta"><h2>'+title+'</h2><div class="row"><button class="dl">⬇ Download HD</button><button class="vp" style="background:#fff;color:#d6336c">View Full Post ↗</button></div><div class="note">Watch a short ad to download</div></div>';
-  card.querySelector('.dl').onclick=function(){gate(link);};
+  card.querySelector('.dl').onclick=function(){gate(img.replace('/w1000/','/s0/'),title);};
   card.querySelector('.vp').onclick=function(){window.open(link,'_blank');};feed.appendChild(card);
   if(count%2===0){var ad=document.createElement('div');ad.className='card ad';
    ad.innerHTML='<div class="tag">AD</div><h2>Support Her Glow Finds 🌸</h2><p>Watch a short ad to keep daily photos free.</p><p style="margin-top:18px;font-size:13px">Loading ad… please wait</p>';
