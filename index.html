@@ -42,6 +42,7 @@ function gate(imgUrl,title){
 function demoGate(imgUrl,title){var g=document.getElementById('gate'),c=document.getElementById('count'),n=5;g.style.display='flex';c.textContent=n;
  var t=setInterval(function(){n--;if(n<=0){clearInterval(t);g.style.display='none';savePhoto(imgUrl,title);}else c.textContent=n;},1000);}
 var feed=document.getElementById('feed');
+function render(data){var entries=(data.feed&&data.feed.entry)||[];
  document.getElementById('status').style.display='none';var count=0;
  entries.forEach(function(e){var title=e.title.$t;
   var img=(e.media$thumbnail?e.media$thumbnail.url.replace(/\/s72-c\//,'/w1000/'):'');
