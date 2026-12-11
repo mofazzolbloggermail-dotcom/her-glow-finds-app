@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Her Glow Finds</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}body{background:#111;color:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:5;text-align:center;padding:10px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-weight:800;color:#ff8fb3}
+header small{display:block;color:#eee;font-weight:400;font-size:11px}
+#feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.card{height:100dvh;scroll-snap-align:start;position:relative}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 22px;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.meta h2{font-size:17px;line-height:1.35;margin-bottom:12px}
+button{width:100%;background:#d6336c;color:#fff;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px}
+.note{font-size:11px;color:#f3c6d4;text-align:center;margin-top:6px}
+.ad{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#3a2430,#d6336c);text-align:center;padding:24px}
+.ad .tag{letter-spacing:3px;font-size:12px;color:#ffd3e0}.ad h2{font-size:26px;margin:12px 0}.ad p{color:#ffe3ec;font-size:14px;line-height:1.5}
+#status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ccc}
+#gate{display:none;position:fixed;inset:0;z-index:9;background:rgba(20,5,12,.96);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#gate h2{margin:10px 0}#count{font-size:44px;font-weight:800;color:#ff8fb3}
+</style></head><body>
+<header>Her Glow Finds 🌸<small>Swipe up for next photo</small></header>
+<div id="feed"></div><div id="status">Loading photos…</div>
+<div id="gate"><div style="letter-spacing:3px;color:#ffd3e0;font-size:12px">AD</div><h2>Your download starts soon</h2><div id="count">5</div><p style="color:#ffe3ec;font-size:13px">Demo rewarded ad — real app shows Monetag / Adsgram ad here</p></div>
+<script>
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+function gate(link){var g=document.getElementById('gate'),c=document.getElementById('count'),n=5;g.style.display='flex';c.textContent=n;
+ var t=setInterval(function(){n--;if(n<=0){clearInterval(t);g.style.display='none';window.open(link,'_blank');}else c.textContent=n;},1000);}
+function render(data){var entries=(data.feed&&data.feed.entry)||[];var feed=document.getElementById('feed');
+ document.getElementById('status').style.display='none';var count=0;
+ entries.forEach(function(e){var title=e.title.$t;
+  var img=(e.media$thumbnail?e.media$thumbnail.url.replace(/\/s72-c\//,'/w1000/'):'');
+  if(!img){var m=(e.content&&e.content.$t||'').match(/<img[^>]+src="([^"]+)"/);img=m?m[1]:'';}
+  var link='';(e.link||[]).forEach(function(l){if(l.rel==='alternate')link=l.href;});
+  count++;var card=document.createElement('div');card.className='card';
+  card.innerHTML='<img src="'+img+'"><div class="meta"><h2>'+title+'</h2><button>⬇ Download HD</button><div class="note">Watch a short ad to download</div></div>';
+  card.querySelector('button').onclick=function(){gate(link);};feed.appendChild(card);
+  if(count%2===0){var ad=document.createElement('div');ad.className='card ad';
+   ad.innerHTML='<div class="tag">AD</div><h2>Your Ad Here</h2><p>Demo placeholder.<br>Real app shows an ad after every 2 photos.</p><p style="margin-top:18px">Swipe up to continue ↓</p>';
+   feed.appendChild(ad);}});}
+var s=document.createElement('script');
+s.src='https://theherglowfinds.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=20&callback=render';
+s.onerror=function(){document.getElementById('status').textContent='Could not load photos.';};
+document.body.appendChild(s);
+</script></body></html>
