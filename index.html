@@ -6,7 +6,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;text-align:center;padding:1
 header small{display:block;color:#eee;font-weight:400;font-size:11px}
 #feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 .card{height:100dvh;scroll-snap-align:start;position:relative}
-.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card img,.card video,.card iframe{width:100%;height:100%;object-fit:cover;display:block;border:0;background:#000}
 .meta{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 22px;background:linear-gradient(transparent,rgba(0,0,0,.82))}
 .meta h2{font-size:17px;line-height:1.35;margin-bottom:12px}
 .row{display:flex;gap:8px}.row button{flex:1}button{width:100%;background:#d6336c;color:#fff;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:16px}
@@ -17,12 +17,13 @@ header small{display:block;color:#eee;font-weight:400;font-size:11px}
 #gate{display:none;position:fixed;inset:0;z-index:9;background:rgba(20,5,12,.96);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #gate h2{margin:10px 0}#count{font-size:44px;font-weight:800;color:#ff8fb3}
 </style></head><body>
-<header>Her Glow Finds 🌸<small>Swipe up for next photo</small></header>
+<header>Her Glow Finds 🌸<small>Swipe up for next post</small></header>
 <div id="feed"></div><div id="status">Loading photos…</div>
 <div id="gate"><div style="letter-spacing:3px;color:#ffd3e0;font-size:12px">AD</div><h2>Your download starts soon</h2><div id="count">5</div><p style="color:#ffe3ec;font-size:13px">Loading your ad…</p></div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
 function savePhoto(url,title){
+ if(!/\.(jpe?g|png|webp|mp4)(\?|$)/i.test(url)&&url.indexOf('googleusercontent')<0){window.open(url,'_blank');return;}
  var name=(title||'her-glow-finds').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()+'.jpg';
  try{
   if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.downloadFile){
@@ -42,29 +43,47 @@ function gate(imgUrl,title){
 function demoGate(imgUrl,title){var g=document.getElementById('gate'),c=document.getElementById('count'),n=5;g.style.display='flex';c.textContent=n;
  var t=setInterval(function(){n--;if(n<=0){clearInterval(t);g.style.display='none';savePhoto(imgUrl,title);}else c.textContent=n;},1000);}
 var feed=document.getElementById('feed');
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function adCard(){var ad=document.createElement('div');ad.className='card ad';
+ ad.innerHTML='<div class="tag">AD</div><h2>Support Her Glow Finds 🌸</h2><p>Watch a short ad to keep daily photos free.</p><p style="margin-top:18px;font-size:13px">Loading ad… please wait</p>';
+ var fired=false;
+ var showAd=function(){feed.style.overflowY='hidden';feed.scrollTop=ad.offsetTop;
+  var done=false;var finish=function(){if(!done){done=true;feed.style.overflowY='auto';}};
+  setTimeout(finish,20000);
+  if(typeof show_12470683==='function'){
+   show_12470683({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}}).then(finish).catch(function(){show_12470683().then(finish).catch(finish);});
+  }else{setTimeout(finish,3000);}};
+ new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!fired){fired=true;setTimeout(showAd,400);}});},{threshold:0.6}).observe(ad);
+ return ad;}
 function render(data){var entries=(data.feed&&data.feed.entry)||[];
  document.getElementById('status').style.display='none';var count=0;
  entries.forEach(function(e){var title=e.title.$t;
+  var content=(e.content&&e.content.$t)||'';
   var img=(e.media$thumbnail?e.media$thumbnail.url.replace(/\/s72-c\//,'/w1000/'):'');
-  if(!img){var m=(e.content&&e.content.$t||'').match(/<img[^>]+src="([^"]+)"/);img=m?m[1]:'';}
+  if(!img){var m=content.match(/<img[^>]+src=["']([^"']+)["']/);img=m?m[1]:'';}
   var link='';(e.link||[]).forEach(function(l){if(l.rel==='alternate')link=l.href;});
-  count++;var card=document.createElement('div');card.className='card';
-  card.innerHTML='<img src="'+img+'"><div class="meta"><h2>'+title+'</h2><div class="row"><button class="dl">⬇ Download HD</button><button class="vp" style="background:#fff;color:#d6336c">View Full Post ↗</button></div><div class="note">Watch a short ad to download</div></div>';
-  card.querySelector('.dl').onclick=function(){gate(img.replace('/w1000/','/s0/'),title);};
-  card.querySelector('.vp').onclick=function(){window.open(link,'_blank');};feed.appendChild(card);
-  if(count%2===0){var ad=document.createElement('div');ad.className='card ad';
-   ad.innerHTML='<div class="tag">AD</div><h2>Support Her Glow Finds 🌸</h2><p>Watch a short ad to keep daily photos free.</p><p style="margin-top:18px;font-size:13px">Loading ad… please wait</p>';
-   var fired=false;
-   var unlock=function(){feed.style.overflowY='auto';};
-   var showAd=function(){
-     feed.style.overflowY='hidden';feed.scrollTop=ad.offsetTop;
-     var done=false;var finish=function(){if(!done){done=true;unlock();}};
-     setTimeout(finish,20000);
-     if(typeof show_12470683==='function'){
-       show_12470683({type:'inApp',inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}}).then(finish).catch(function(){show_12470683().then(finish).catch(finish);});
-     }else{setTimeout(finish,3000);}};
-   new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!fired){fired=true;setTimeout(showAd,400);}});},{threshold:0.6}).observe(ad);
-   feed.appendChild(ad);}});}
+  var vm=content.match(/<(?:video|source|iframe)[^>]+src=["']([^"']+)["']/i);
+  var video=vm?vm[1].replace(/&amp;/g,'&'):'';
+  var items=[];
+  if(video)items.push({type:'video',src:video});
+  if(img)items.push({type:'photo',src:img});
+  items.forEach(function(it){
+   count++;var card=document.createElement('div');card.className='card';
+   var media='';
+   if(it.type==='video'){
+    if(/\.mp4(\?|$)/i.test(it.src)){media='<video src="'+esc(it.src)+'" poster="'+esc(img)+'" controls playsinline preload="metadata"></video>';}
+    else{media='<iframe src="'+esc(it.src)+'" allowfullscreen webkitallowfullscreen mozallowfullscreen frameborder="0" allow="autoplay; fullscreen"></iframe>';}
+   }else{media='<img src="'+esc(it.src)+'">';}
+   card.innerHTML=media+'<div class="meta"><h2>'+esc(title)+'</h2><div class="row"><button class="dl">⬇ Download HD</button><button class="vp" style="background:#fff;color:#d6336c">View Full Post ↗</button></div><div class="note">Watch a short ad to download</div></div>';
+   card.querySelector('.dl').onclick=function(){
+    if(it.type==='video'&&/\.mp4(\?|$)/i.test(it.src)){gate(it.src,title);}
+    else if(it.type==='video'){gate(link,title);}
+    else{gate(it.src.replace('/w1000/','/s0/'),title);}};
+   card.querySelector('.vp').onclick=function(){window.open(link,'_blank');};
+   feed.appendChild(card);
+   if(count%2===0)feed.appendChild(adCard());
+  });
+ });}
 var s=document.createElement('script');
 s.src='https://theherglowfinds.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=20&callback=render';
 s.onerror=function(){document.getElementById('status').textContent='Could not load photos.';};
